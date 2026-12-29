@@ -621,6 +621,7 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
   }
 
   function renderAll() {
+    $('#date').textContent = new Date().toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
     var list = $('#list'); list.innerHTML = '';
     for (var i = 0; i < 10; i++) list.appendChild(cardEl(i));
     lastNext = firstLocked();
@@ -711,7 +712,6 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
   }
 
   buildDay();
-  $('#date').textContent = new Date().toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
   initSettings();
   renderAll();
   setInterval(tick, 30000);
