@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stathis_Maths</title>
+<meta name="claude:search" content="Καθημερινό πρόγραμμα εξάσκησης στα μαθηματικά για παιδιά: 10 ασκήσεις τη μέρα, μία νέα κάθε ώρα. Ο μαθητής λύνει κάθε άσκηση σε κάρτα που μοιάζει με τετράδιο με τετράγωνα, παίρνει άμεσο έλεγχο και βλέπει την πρόοδο της ημέρας. Μοιάζει με εφαρμογή ημερήσιων προκλήσεων και φυλλάδιο ασκήσεων.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --paper: #fbfaf5;
+  --grid: #dce6f2;
+  --surface: #ffffff;
+  --text: #1b2430;
+  --muted: #5d6877;
+  --border: #c9d3e0;
+  --accent: #0e7a54;
+  --accent-ink: #ffffff;
+  --accent-soft: #dff3ea;
+  --ok: #17803d;
+  --ok-bg: #e4f5ea;
+  --miss: #9a5a00;
+  --miss-bg: #fdf0d9;
+  --margin: #e4727a;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141a22;
+    --grid: #1f2937;
+    --surface: #1b232e;
+    --text: #e9eef5;
+    --muted: #9aa7b7;
+    --border: #334155;
+    --accent: #5fd3a3;
+    --accent-ink: #0d1117;
+    --accent-soft: #16372b;
+    --ok: #5fd28a;
+    --ok-bg: #16301f;
+    --miss: #f2b45a;
+    --miss-bg: #3a2c12;
+    --margin: #c25a62;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #141a22;
+  --grid: #1f2937;
+  --surface: #1b232e;
+  --text: #e9eef5;
+  --muted: #9aa7b7;
+  --border: #334155;
+  --accent: #5fd3a3;
+  --accent-ink: #0d1117;
+  --accent-soft: #16372b;
+  --ok: #5fd28a;
+  --ok-bg: #16301f;
+  --miss: #f2b45a;
+  --miss-bg: #3a2c12;
+  --margin: #c25a62;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--text);
+  font-family: "Nunito", ui-rounded, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+
+.top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.badge {
+  flex: none; width: 64px; height: 64px; border-radius: 18px;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center;
+  font-weight: 900; font-size: 34px; letter-spacing: -0.02em;
+  transform: rotate(-4deg);
+}
+h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 900; letter-spacing: -0.01em; }
+.date { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 700; }
+
+.tracker { background: var(--surface); border: 2px solid var(--text); border-radius: 14px; padding: 12px 14px; margin-bottom: 18px; }
+.dots { display: flex; gap: 6px; }
+.dot { flex: 1; height: 14px; border-radius: 7px; border: 2px solid var(--border); background: transparent; }
+.dot.ok { background: var(--ok); border-color: var(--ok); }
+.dot.miss { background: var(--miss); border-color: var(--miss); }
+.dot.now { border-color: var(--accent); }
+.trackrow { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 15px; font-weight: 700; }
+.trackrow .muted { color: var(--muted); font-weight: 600; text-align: right; }
+
+.banner { background: var(--accent); color: var(--accent-ink); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; font-weight: 800; font-size: 19px; }
+.banner[hidden] { display: none; }
+
+#list { display: flex; flex-direction: column; gap: 14px; }
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  border-radius: 14px;
+  padding: 14px 16px 16px 58px;
+}
+.card::before {
+  content: ""; position: absolute; left: 46px; top: 0; bottom: 0; width: 2px; background: var(--margin); opacity: .55;
+}
+.num {
+  position: absolute; left: 10px; top: 12px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  background: var(--accent-soft); color: var(--text); border: 2px solid var(--accent);
+}
+.q { font-size: 28px; font-weight: 800; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+.q sup { font-size: 0.6em; }
+.note { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+.row { display: flex; gap: 10px; margin-top: 12px; }
+input[type="text"] {
+  flex: 1; min-width: 0; font: inherit; font-size: 22px; font-weight: 800;
+  padding: 10px 12px; border-radius: 10px; border: 2px solid var(--border);
+  background: var(--paper); color: var(--text);
+}
+input[type="text"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+button {
+  font: inherit; font-weight: 800; cursor: pointer;
+  border-radius: 10px; border: 2px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink);
+  padding: 10px 18px; min-height: 48px;
+}
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+button.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.fb { margin: 8px 0 0; min-height: 1.4em; font-weight: 700; font-size: 15px; color: var(--miss); }
+.card.locked { background: transparent; border-style: dashed; border-color: var(--border); }
+.card.locked .num { border-color: var(--border); background: transparent; color: var(--muted); }
+.card.locked .q { color: var(--muted); font-size: 20px; }
+.card.ok { border-color: var(--ok); background: var(--ok-bg); }
+.card.ok .num { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.card.miss { border-color: var(--miss); background: var(--miss-bg); }
+.card.miss .num { background: var(--miss); border-color: var(--miss); color: var(--surface); }
+.result { margin: 8px 0 0; font-weight: 800; font-size: 17px; }
+.card.ok .result { color: var(--ok); }
+.card.miss .result { color: var(--miss); }
+.shake { animation: shake .28s; }
+@keyframes shake { 20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+details.settings { margin-top: 28px; background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 10px 14px; }
+details.settings summary { cursor: pointer; font-weight: 800; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-weight: 700; font-size: 15px; }
+select { font: inherit; padding: 9px 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--paper); color: var(--text); }
+label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-weight: 700; font-size: 15px; }
+.settings p.hint { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.settings button { margin-top: 12px; }
+
+@media (max-width: 420px) {
+  .q { font-size: 24px; }
+  h1 { font-size: 24px; }
+  .row { flex-wrap: wrap; }
+  button { flex: 1; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="badge" aria-hidden="true">Σ</div>
+    <div>
+      <h1>Γεια σου Στάθη!</h1>
+      <p class="date" id="date"></p>
+    </div>
+  </div>
+
+  <div class="tracker">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="trackrow"><span id="count">0 από 10</span><span class="muted" id="next"></span></div>
+  </div>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <section id="list" aria-label="Ασκήσεις της ημέρας"></section>
+
+  <details class="settings">
+    <summary>Ρυθμίσεις για γονείς</summary>
+    <label class="field">Επίπεδο ασκήσεων
+      <select id="level">
+        <option value="1">Δημοτικό Γ–Δ</option>
+        <option value="2">Δημοτικό Ε–ΣΤ</option>
+        <option value="3">Γυμνάσιο</option>
+      </select>
+    </label>
+    <label class="field">Ώρα της πρώτης άσκησης
+      <select id="start"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="unlockall"> Ξεκλείδωμα όλων των ασκήσεων τώρα</label>
+    <p class="hint">Οι ρυθμίσεις και η πρόοδος αποθηκεύονται σε αυτή τη συσκευή και αυτό το πρόγραμμα περιήγησης. Κάθε μέρα έρχονται καινούργιες ασκήσεις.</p>
+    <button type="button" class="ghost" id="reset">Μηδενισμός σημερινής προόδου</button>
+  </details>
+</main>
+
+<script>
+(function () {
+  var CFG = { id: 'stathis', voc: 'Στάθη' };
+
+  /*GEN-START*/
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function ri(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
+  function pick(r, arr) { return arr[Math.floor(r() * arr.length)]; }
+  function shuffle(r, arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function num(n) { return String(n).replace('.', ',').replace('-', '\u2212'); }
+  function paren(n) { return n < 0 ? '(' + num(n) + ')' : String(n); }
+  function sgn(n) { return n < 0 ? '\u2212 ' + (-n) : '+ ' + n; }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function r3(x) { return Math.round(x * 1000) / 1000; }
+  function nz(r, a, b) { var v = 0; while (v === 0) v = ri(r, a, b); return v; }
+
+  var POOLS = {
+    1: [
+      function (r) { var a = ri(r, 100, 800), b = ri(r, 20, 999 - a); return { q: a + ' + ' + b, a: a + b }; },
+      function (r) { var a = ri(r, 200, 999), b = ri(r, 50, a - 1); return { q: a + ' \u2212 ' + b, a: a - b }; },
+      function (r) { var a = ri(r, 2, 10), b = ri(r, 2, 10); return { q: a + ' \u00d7 ' + b, a: a * b }; },
+      function (r) { var b = ri(r, 2, 10), q = ri(r, 2, 10); return { q: (b * q) + ' \u00f7 ' + b, a: q }; },
+      function (r) { var x = ri(r, 10, 90), b = ri(r, 10, 90); return { q: '\u25a1 + ' + b + ' = ' + (x + b), a: x, note: 'Βρες τον αριθμό που λείπει' }; },
+      function (r) {
+        var t = ri(r, 0, 2);
+        if (t === 0) { var k = ri(r, 3, 9), m = ri(r, 4, 9); return { q: 'Ένα κουτί έχει ' + m + ' σοκολάτες. Πόσες σοκολάτες έχουν ' + k + ' κουτιά;', a: k * m }; }
+        if (t === 1) { var k2 = ri(r, 3, 8), q2 = ri(r, 3, 9); return { q: (k2 * q2) + ' μήλα μοιράζονται εξίσου σε ' + k2 + ' παιδιά. Πόσα μήλα παίρνει κάθε παιδί;', a: q2 }; }
+        var p = ri(r, 150, 300), x = ri(r, 30, 140); return { q: 'Ένα βιβλίο έχει ' + p + ' σελίδες. Έχω διαβάσει τις ' + x + '. Πόσες σελίδες μου έμειναν;', a: p - x };
+      },
+      function (r) { var a = ri(r, 20, 300), b = ri(r, 20, 300), c = ri(r, 20, 300); return { q: a + ' + ' + b + ' + ' + c, a: a + b + c }; },
+      function (r) { var a = ri(r, 2, 99), b = pick(r, [10, 100]); return { q: a + ' \u00d7 ' + b, a: a * b }; }
+    ],
+    2: [
+      function (r) { var a = ri(r, 12, 99), b = ri(r, 3, 9); return { q: a + ' \u00d7 ' + b, a: a * b }; },
+      function (r) { var a = ri(r, 11, 25), b = ri(r, 11, 19); return { q: a + ' \u00d7 ' + b, a: a * b }; },
+      function (r) { var b = ri(r, 3, 12), q = ri(r, 12, 60); return { q: (b * q) + ' \u00f7 ' + b, a: q }; },
+      function (r) { var a = ri(r, 11, 99) / 10, b = ri(r, 11, 99) / 10; return { q: num(a) + ' + ' + num(b), a: r1(a + b), note: 'Γράψε το αποτέλεσμα με υποδιαστολή' }; },
+      function (r) { var a = ri(r, 11, 99) / 10, k = ri(r, 2, 9); return { q: num(a) + ' \u00d7 ' + k, a: r1(a * k) }; },
+      function (r) { var d = pick(r, [2, 3, 4, 5, 10]), n = ri(r, 1, d - 1), m = d * ri(r, 2, 12); return { q: 'Τα ' + n + '/' + d + ' του ' + m, a: m / d * n, note: 'Πόσο κάνουν;' }; },
+      function (r) { var p = pick(r, [10, 20, 25, 50]), n = pick(r, [40, 60, 80, 120, 200, 240, 400]); return { q: p + '% του ' + n, a: p * n / 100 }; },
+      function (r) {
+        var a = ri(r, 4, 15), b = ri(r, 3, 12);
+        if (r() < 0.5) return { q: 'Ένα ορθογώνιο έχει πλευρές ' + a + ' cm και ' + b + ' cm. Πόσο είναι το εμβαδόν του;', a: a * b, note: 'Απάντηση σε cm²' };
+        return { q: 'Ένα ορθογώνιο έχει πλευρές ' + a + ' cm και ' + b + ' cm. Πόσο είναι η περίμετρός του;', a: 2 * (a + b), note: 'Απάντηση σε cm' };
+      },
+      function (r) { var a = ri(r, 2, 20), b = ri(r, 2, 9), c = ri(r, 2, 9); if (r() < 0.5) return { q: a + ' + ' + b + ' \u00d7 ' + c, a: a + b * c, note: 'Πρώτα ο πολλαπλασιασμός' }; return { q: '(' + a + ' + ' + b + ') \u00d7 ' + c, a: (a + b) * c, note: 'Πρώτα η παρένθεση' }; },
+      function (r) { var p = pick(r, [1.5, 2.5, 3.5, 0.8, 1.2, 4.5]), k = ri(r, 3, 9); return { q: 'Ένα τετράδιο κοστίζει ' + num(p) + ' €. Πόσο κοστίζουν ' + k + ' τετράδια;', a: r2(p * k), note: 'Απάντηση σε ευρώ' }; },
+      function (r) { var h = ri(r, 2, 5), m = pick(r, [10, 20, 30, 40, 50]); return { q: 'Πόσα λεπτά είναι ' + h + ' ώρες και ' + m + ' λεπτά;', a: h * 60 + m }; }
+    ],
+    3: [
+      function (r) { var x = nz(r, -9, 12), a = ri(r, 2, 9), b = nz(r, -15, 15), c = a * x + b; return { q: a + 'x ' + sgn(b) + ' = ' + num(c), a: x, note: 'Βρες το x' }; },
+      function (r) { var a = nz(r, -20, 20), b = nz(r, -20, 20); return { q: paren(a) + ' + ' + paren(b), a: a + b }; },
+      function (r) { var a = pick(r, [-12,-11,-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9,11,12]), b = pick(r, [-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9]); return { q: paren(a) + ' \u00d7 ' + paren(b), a: a * b }; },
+      function (r) { var a = ri(r, 11, 25); if (r() < 0.5) return { q: a + '<sup>2</sup>', a: a * a }; var s = ri(r, 6, 20); return { q: '\u221a' + (s * s), a: s }; },
+      function (r) { var b = pick(r, [2, 3, 5]), n = b === 2 ? ri(r, 4, 10) : (b === 3 ? ri(r, 3, 6) : ri(r, 2, 4)); return { q: b + '<sup>' + n + '</sup>', a: Math.pow(b, n) }; },
+      function (r) { var p = pick(r, [40, 60, 80, 120, 200]), d = pick(r, [10, 20, 25, 50]); return { q: 'Ένα προϊόν κοστίζει ' + p + ' € και έχει έκπτωση ' + d + '%. Ποια είναι η νέα τιμή;', a: p * (100 - d) / 100, note: 'Απάντηση σε ευρώ' }; },
+      function (r) { var ds = [2, 4, 5, 10], d1 = pick(r, ds), d2 = pick(r, ds), n1 = ri(r, 1, d1 - 1), n2 = ri(r, 1, d2 - 1); return { q: n1 + '/' + d1 + ' + ' + n2 + '/' + d2, a: r3(n1 / d1 + n2 / d2), note: 'Γράψε το αποτέλεσμα ως δεκαδικό αριθμό' }; },
+      function (r) { var a = ri(r, 2, 20), b = ri(r, 2, 6), c = ri(r, 2, 5); return { q: a + ' + ' + b + '<sup>2</sup> \u00d7 ' + c, a: a + b * b * c }; },
+      function (r) {
+        var t = pick(r, [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15], [7, 24, 25]]);
+        if (r() < 0.5) return { q: 'Ορθογώνιο τρίγωνο έχει κάθετες πλευρές ' + t[0] + ' και ' + t[1] + '. Πόση είναι η υποτείνουσα;', a: t[2] };
+        return { q: 'Ορθογώνιο τρίγωνο έχει υποτείνουσα ' + t[2] + ' και μία κάθετη πλευρά ' + t[0] + '. Πόση είναι η άλλη κάθετη;', a: t[1] };
+      },
+      function (r) {
+        for (var tries = 0; tries < 50; tries++) {
+          var m = ri(r, 20, 60), xs = [], s = 0;
+          for (var i = 0; i < 4; i++) { var v = ri(r, m - 15, m + 15); xs.push(v); s += v; }
+          var last = 5 * m - s;
+          if (last > 0 && last < 100) { xs.push(last); return { q: 'Ο μέσος όρος των ' + shuffle(r, xs).join(', ') . replace(/, ([^,]*)$/, ' και $1') + ' είναι;', a: m }; }
+        }
+        return { q: 'Ο μέσος όρος των 10, 20 και 30 είναι;', a: 20 };
+      }
+    ]
+  };
+
+  function buildExercises(id, day, level) {
+    var r = mulberry32(hash(id + '|' + day + '|' + level));
+    var pool = POOLS[level], idx = pool.map(function (_, i) { return i; });
+    var order = shuffle(r, idx).concat(shuffle(r, idx)).slice(0, 10);
+    return order.map(function (k) { return pool[k](r); });
+  }
+  /*GEN-END*/
+
+  var LEVEL_NAMES = { 1: 'Δημοτικό Γ–Δ', 2: 'Δημοτικό Ε–ΣΤ', 3: 'Γυμνάσιο' };
+  function $(s) { return document.querySelector(s); }
+  function load(key, def) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { } }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function hh(h) { return pad(h) + ':00'; }
+
+  var skey = 'maths:' + CFG.id + ':settings';
+  var settings = Object.assign({ level: 2, startHour: 9, unlockAll: false }, load(skey, {}));
+  var day, ex, prog;
+
+  function pkey() { return 'maths:' + CFG.id + ':' + day + ':' + settings.level; }
+  function fresh() { return ex.map(function () { return { tries: 0, status: 'open', first: false }; }); }
+  function buildDay() {
+    day = todayStr();
+    ex = buildExercises(CFG.id, day, settings.level);
+    var saved = load(pkey(), null);
+    prog = (saved && saved.length === 10) ? saved : fresh();
+  }
+  function isUnlocked(i) { return settings.unlockAll || new Date().getHours() >= settings.startHour + i; }
+  function ansText(a) { return String(a).replace('.', ',').replace('-', '\u2212'); }
+  function parseAns(s) {
+    s = s.replace(/\s/g, '').replace(',', '.').replace(/[\u2212\u2013\u2014]/g, '-');
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
+    return Number(s);
+  }
+
+  function cardEl(i) {
+    var e = ex[i], p = prog[i], el = document.createElement('article');
+    el.id = 'c' + i;
+    var cls = 'card', html = '<div class="num">' + (i + 1) + '</div>';
+    if (p.status === 'ok') {
+      cls += ' ok';
+      html += '<p class="q">' + e.q + '</p><p class="result">Σωστά! Απάντηση: ' + ansText(e.a) + (p.first ? ' (με την πρώτη)' : '') + '</p>';
+    } else if (p.status === 'miss') {
+      cls += ' miss';
+      html += '<p class="q">' + e.q + '</p><p class="result">Η σωστή απάντηση ήταν ' + ansText(e.a) + '. Θα τα καταφέρεις την επόμενη φορά.</p>';
+    } else if (!isUnlocked(i)) {
+      cls += ' locked';
+      html += '<p class="q">Ξεκλειδώνει στις ' + hh(settings.startHour + i) + '</p>';
+    } else {
+      html += '<p class="q">' + e.q + '</p>' + (e.note ? '<p class="note">' + e.note + '</p>' : '') +
+        '<div class="row"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="' + (settings.level === 3 ? 'text' : 'decimal') + '" aria-label="Απάντηση στην άσκηση ' + (i + 1) + '" placeholder="Η απάντησή σου">' +
+        '<button type="button">Έλεγχος</button></div><p class="fb" aria-live="polite">' + (p.tries > 0 ? 'Όχι ακόμα. Δοκίμασε ξανά (προσπάθεια ' + (p.tries + 1) + ' από 3).' : '') + '</p>';
+    }
+    el.className = cls;
+    el.innerHTML = html;
+    var input = el.querySelector('input'), btn = el.querySelector('button');
+    if (input) {
+      var go = function () { submit(i, input.value, el); };
+      btn.addEventListener('click', go);
+      input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') go(); });
+    }
+    return el;
+  }
+
+  function submit(i, raw, el) {
+    var v = parseAns(raw);
+    var fb = el.querySelector('.fb');
+    if (isNaN(v)) { fb.textContent = 'Γράψε έναν αριθμό, για παράδειγμα 42 ή 3,5.'; return; }
+    var p = prog[i];
+    if (Math.abs(v - ex[i].a) < 1e-6) {
+      p.first = p.tries === 0; p.status = 'ok';
+    } else {
+      p.tries++;
+      if (p.tries >= 3) p.status = 'miss';
+    }
+    save(pkey(), prog);
+    var n = cardEl(i);
+    el.replaceWith(n);
+    if (p.status === 'open') {
+      n.classList.add('shake');
+      var inp = n.querySelector('input'); if (inp) inp.focus();
+    }
+    updateHeader();
+  }
+
+  function renderAll() {
+    var list = $('#list'); list.innerHTML = '';
+    for (var i = 0; i < 10; i++) list.appendChild(cardEl(i));
+    updateHeader();
+  }
+
+  function updateHeader() {
+    var done = 0, firsts = 0, dots = '';
+    var nowIdx = -1;
+    for (var i = 0; i < 10; i++) {
+      var s = prog[i].status;
+      if (s !== 'open') done++;
+      if (prog[i].first) firsts++;
+      if (s === 'open' && isUnlocked(i) && nowIdx < 0) nowIdx = i;
+      dots += '<span class="dot ' + (s === 'ok' ? 'ok' : s === 'miss' ? 'miss' : (i === nowIdx ? 'now' : '')) + '"></span>';
+    }
+    $('#dots').innerHTML = dots;
+    $('#count').textContent = done + ' από 10';
+    var next = '';
+    for (var j = 0; j < 10; j++) { if (!isUnlocked(j)) { next = 'Επόμενη άσκηση στις ' + hh(settings.startHour + j); break; } }
+    if (done === 10) next = 'Τελείωσες για σήμερα';
+    else if (!next) next = 'Όλες οι ασκήσεις είναι ανοιχτές';
+    $('#next').textContent = next;
+    var b = $('#banner');
+    if (done === 10) {
+      b.hidden = false;
+      b.textContent = 'Μπράβο ' + CFG.voc + '! Έλυσες και τις 10 ασκήσεις. ' + firsts + ' από 10 σωστές με την πρώτη.';
+    } else { b.hidden = true; }
+  }
+
+  function tick() {
+    if (todayStr() !== day) { buildDay(); renderAll(); return; }
+    var changed = false;
+    for (var i = 0; i < 10; i++) {
+      var el = $('#c' + i);
+      if (el && el.classList.contains('locked') && isUnlocked(i)) { el.replaceWith(cardEl(i)); changed = true; }
+    }
+    if (changed) updateHeader();
+  }
+
+  function initSettings() {
+    var start = $('#start'), html = '';
+    for (var h = 7; h <= 13; h++) html += '<option value="' + h + '">' + hh(h) + ' (η τελευταία στις ' + hh(h + 9) + ')</option>';
+    start.innerHTML = html;
+    $('#level').value = String(settings.level);
+    start.value = String(settings.startHour);
+    $('#unlockall').checked = !!settings.unlockAll;
+    $('#level').addEventListener('change', function (e) { settings.level = Number(e.target.value); save(skey, settings); buildDay(); renderAll(); });
+    start.addEventListener('change', function (e) { settings.startHour = Number(e.target.value); save(skey, settings); renderAll(); });
+    $('#unlockall').addEventListener('change', function (e) { settings.unlockAll = e.target.checked; save(skey, settings); renderAll(); });
+    var rb = $('#reset'), armed = false, timer = null;
+    rb.addEventListener('click', function () {
+      if (!armed) {
+        armed = true; rb.textContent = 'Πάτα ξανά για επιβεβαίωση';
+        timer = setTimeout(function () { armed = false; rb.textContent = 'Μηδενισμός σημερινής προόδου'; }, 4000);
+      } else {
+        clearTimeout(timer); armed = false; rb.textContent = 'Μηδενισμός σημερινής προόδου';
+        prog = fresh(); save(pkey(), prog); renderAll();
+      }
+    });
+  }
+
+  buildDay();
+  $('#date').textContent = new Date().toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
+  initSettings();
+  renderAll();
+  setInterval(tick, 30000);
+})();
+</script>
+</body>
+</html>
