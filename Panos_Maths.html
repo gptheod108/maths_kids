@@ -26,6 +26,8 @@
   --ok-bg: #e4f5ea;
   --miss: #9a5a00;
   --miss-bg: #fdf0d9;
+  --help: #6b45c9;
+  --help-bg: #efe9fb;
   --margin: #e4727a;
   color-scheme: light;
 }
@@ -44,6 +46,8 @@
     --ok-bg: #16301f;
     --miss: #f2b45a;
     --miss-bg: #3a2c12;
+    --help: #b79cff;
+    --help-bg: #2a2146;
     --margin: #c25a62;
     color-scheme: dark;
   }
@@ -62,6 +66,8 @@
   --ok-bg: #16301f;
   --miss: #f2b45a;
   --miss-bg: #3a2c12;
+  --help: #b79cff;
+  --help-bg: #2a2146;
   --margin: #c25a62;
   color-scheme: dark;
 }
@@ -162,6 +168,27 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
 .settings p.hint { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 .settings button { margin-top: 12px; }
 
+
+.dot.stuck { background: var(--help); border-color: var(--help); }
+button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+.card .stuckbtn { margin-top: 8px; }
+.card.stuck { border-color: var(--help); background: var(--help-bg); }
+.card.stuck .num { background: var(--help); border-color: var(--help); color: var(--surface); }
+.card.stuck .result { color: var(--help); }
+.card.locked .row { margin-top: 8px; }
+.helpbox { background: var(--help-bg); border: 2px solid var(--help); border-radius: 14px; padding: 12px 14px; margin-bottom: 18px; }
+.helpbox p { margin: 0; font-weight: 800; }
+.helpbox .row { flex-wrap: wrap; }
+.helpbox .row > * { flex: 1 1 140px; }
+.helpbox .fb { color: var(--help); }
+.btnlink {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 48px; padding: 10px 18px; border-radius: 10px; border: 2px solid var(--help);
+  color: var(--text); text-decoration: none; font-weight: 800;
+}
+.btnlink:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.helplist { margin: 4px 0 0; padding: 10px 12px; white-space: pre-wrap; font: inherit; font-weight: 600; font-size: 14px; background: var(--paper); border: 2px solid var(--border); border-radius: 10px; }
+
 @media (max-width: 420px) {
   .q { font-size: 24px; }
   h1 { font-size: 24px; }
@@ -187,29 +214,43 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
 
   <div class="banner" id="banner" hidden></div>
 
+  <div class="helpbox" id="helpbox" hidden>
+    <p id="helptext"></p>
+    <div class="row">
+      <a class="btnlink" id="viberlink" href="#">Στείλε με Viber</a>
+      <a class="btnlink" id="maillink" href="#">Στείλε με email</a>
+      <button type="button" class="ghost" id="sendhelp">Άλλος τρόπος</button>
+    </div>
+    <p class="fb" id="sendmsg" aria-live="polite"></p>
+  </div>
+
   <section id="list" aria-label="Ασκήσεις της ημέρας"></section>
 
   <details class="settings">
     <summary>Ρυθμίσεις για γονείς</summary>
     <label class="field">Επίπεδο ασκήσεων
       <select id="level">
-        <option value="1">Δημοτικό Γ–Δ</option>
-        <option value="2">Δημοτικό Ε–ΣΤ</option>
-        <option value="3">Γυμνάσιο</option>
+        <option value="3">Μείγμα: 6η Δημοτικού και 1η Γυμνασίου (προτεινόμενο)</option>
+        <option value="1">6η Δημοτικού, προχωρημένο</option>
+        <option value="2">1η Γυμνασίου, πρώτο εξάμηνο</option>
       </select>
     </label>
     <label class="field">Ώρα της πρώτης άσκησης
       <select id="start"></select>
     </label>
     <label class="check"><input type="checkbox" id="unlockall"> Ξεκλείδωμα όλων των ασκήσεων τώρα</label>
-    <p class="hint">Οι ρυθμίσεις και η πρόοδος αποθηκεύονται σε αυτή τη συσκευή και αυτό το πρόγραμμα περιήγησης. Κάθε μέρα έρχονται καινούργιες ασκήσεις.</p>
+    <label class="check"><input type="checkbox" id="allowearly"> Να μπορεί το παιδί να ξεκλειδώνει νωρίτερα την επόμενη άσκηση</label>
+    <div class="field">Ασκήσεις που χρειάζονται βοήθεια σήμερα
+      <pre class="helplist" id="helplist"></pre>
+    </div>
+    <p class="hint">Οι ρυθμίσεις και η πρόοδος αποθηκεύονται σε αυτή τη συσκευή και αυτό το πρόγραμμα περιήγησης. Κάθε μέρα έρχονται καινούργιες ασκήσεις. Στα κλάσματα μπορείς να γράψεις 7/12 ή δεκαδικό.</p>
     <button type="button" class="ghost" id="reset">Μηδενισμός σημερινής προόδου</button>
   </details>
 </main>
 
 <script>
 (function () {
-  var CFG = { id: 'panos', voc: 'Πάνο' };
+  var CFG = { id: 'panos', name: 'Πάνος', voc: 'Πάνο', sib: '' };
 
   /*GEN-START*/
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -224,75 +265,232 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
   function r2(x) { return Math.round(x * 100) / 100; }
   function r3(x) { return Math.round(x * 1000) / 1000; }
   function nz(r, a, b) { var v = 0; while (v === 0) v = ri(r, a, b); return v; }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(t) { return p2(Math.floor(t / 60)) + ':' + p2(t % 60); }
+  function sup(b, n) { return b + '<sup>' + n + '</sup>'; }
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
+  function lcm(a, b) { return a / gcd(a, b) * b; }
+  function red(n, d) { var g = gcd(n, d) || 1; n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return [n, d]; }
+  function fshow(f) { var n = String(f[0]).replace('-', '\u2212'); return f[1] === 1 ? n : n + '/' + f[1]; }
+  function fx(f, note) { return { a: f[0] / f[1], show: fshow(f), reduced: true, note: note || 'Γράψε το κλάσμα απλοποιημένο, π.χ. 5/6' }; }
+  function isPrime(n) { if (n < 2) return false; for (var i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
+  function ndiv(n) { var c = 0; for (var i = 1; i <= n; i++) if (n % i === 0) c++; return c; }
+  function lst(arr) { return arr.slice(0, -1).join(', ') + ' και ' + arr[arr.length - 1]; }
 
-  var POOLS = {
-    1: [
-      function (r) { var a = ri(r, 100, 800), b = ri(r, 20, 999 - a); return { q: a + ' + ' + b, a: a + b }; },
-      function (r) { var a = ri(r, 200, 999), b = ri(r, 50, a - 1); return { q: a + ' \u2212 ' + b, a: a - b }; },
-      function (r) { var a = ri(r, 2, 10), b = ri(r, 2, 10); return { q: a + ' \u00d7 ' + b, a: a * b }; },
-      function (r) { var b = ri(r, 2, 10), q = ri(r, 2, 10); return { q: (b * q) + ' \u00f7 ' + b, a: q }; },
-      function (r) { var x = ri(r, 10, 90), b = ri(r, 10, 90); return { q: '\u25a1 + ' + b + ' = ' + (x + b), a: x, note: 'Βρες τον αριθμό που λείπει' }; },
-      function (r) {
-        var t = ri(r, 0, 2);
-        if (t === 0) { var k = ri(r, 3, 9), m = ri(r, 4, 9); return { q: 'Ένα κουτί έχει ' + m + ' σοκολάτες. Πόσες σοκολάτες έχουν ' + k + ' κουτιά;', a: k * m }; }
-        if (t === 1) { var k2 = ri(r, 3, 8), q2 = ri(r, 3, 9); return { q: (k2 * q2) + ' μήλα μοιράζονται εξίσου σε ' + k2 + ' παιδιά. Πόσα μήλα παίρνει κάθε παιδί;', a: q2 }; }
-        var p = ri(r, 150, 300), x = ri(r, 30, 140); return { q: 'Ένα βιβλίο έχει ' + p + ' σελίδες. Έχω διαβάσει τις ' + x + '. Πόσες σελίδες μου έμειναν;', a: p - x };
-      },
-      function (r) { var a = ri(r, 20, 300), b = ri(r, 20, 300), c = ri(r, 20, 300); return { q: a + ' + ' + b + ' + ' + c, a: a + b + c }; },
-      function (r) { var a = ri(r, 2, 99), b = pick(r, [10, 100]); return { q: a + ' \u00d7 ' + b, a: a * b }; }
-    ],
-    2: [
-      function (r) { var a = ri(r, 12, 99), b = ri(r, 3, 9); return { q: a + ' \u00d7 ' + b, a: a * b }; },
-      function (r) { var a = ri(r, 11, 25), b = ri(r, 11, 19); return { q: a + ' \u00d7 ' + b, a: a * b }; },
-      function (r) { var b = ri(r, 3, 12), q = ri(r, 12, 60); return { q: (b * q) + ' \u00f7 ' + b, a: q }; },
-      function (r) { var a = ri(r, 11, 99) / 10, b = ri(r, 11, 99) / 10; return { q: num(a) + ' + ' + num(b), a: r1(a + b), note: 'Γράψε το αποτέλεσμα με υποδιαστολή' }; },
-      function (r) { var a = ri(r, 11, 99) / 10, k = ri(r, 2, 9); return { q: num(a) + ' \u00d7 ' + k, a: r1(a * k) }; },
-      function (r) { var d = pick(r, [2, 3, 4, 5, 10]), n = ri(r, 1, d - 1), m = d * ri(r, 2, 12); return { q: 'Τα ' + n + '/' + d + ' του ' + m, a: m / d * n, note: 'Πόσο κάνουν;' }; },
-      function (r) { var p = pick(r, [10, 20, 25, 50]), n = pick(r, [40, 60, 80, 120, 200, 240, 400]); return { q: p + '% του ' + n, a: p * n / 100 }; },
-      function (r) {
-        var a = ri(r, 4, 15), b = ri(r, 3, 12);
-        if (r() < 0.5) return { q: 'Ένα ορθογώνιο έχει πλευρές ' + a + ' cm και ' + b + ' cm. Πόσο είναι το εμβαδόν του;', a: a * b, note: 'Απάντηση σε cm²' };
-        return { q: 'Ένα ορθογώνιο έχει πλευρές ' + a + ' cm και ' + b + ' cm. Πόσο είναι η περίμετρός του;', a: 2 * (a + b), note: 'Απάντηση σε cm' };
-      },
-      function (r) { var a = ri(r, 2, 20), b = ri(r, 2, 9), c = ri(r, 2, 9); if (r() < 0.5) return { q: a + ' + ' + b + ' \u00d7 ' + c, a: a + b * c, note: 'Πρώτα ο πολλαπλασιασμός' }; return { q: '(' + a + ' + ' + b + ') \u00d7 ' + c, a: (a + b) * c, note: 'Πρώτα η παρένθεση' }; },
-      function (r) { var p = pick(r, [1.5, 2.5, 3.5, 0.8, 1.2, 4.5]), k = ri(r, 3, 9); return { q: 'Ένα τετράδιο κοστίζει ' + num(p) + ' €. Πόσο κοστίζουν ' + k + ' τετράδια;', a: r2(p * k), note: 'Απάντηση σε ευρώ' }; },
-      function (r) { var h = ri(r, 2, 5), m = pick(r, [10, 20, 30, 40, 50]); return { q: 'Πόσα λεπτά είναι ' + h + ' ώρες και ' + m + ' λεπτά;', a: h * 60 + m }; }
-    ],
-    3: [
-      function (r) { var x = nz(r, -9, 12), a = ri(r, 2, 9), b = nz(r, -15, 15), c = a * x + b; return { q: a + 'x ' + sgn(b) + ' = ' + num(c), a: x, note: 'Βρες το x' }; },
-      function (r) { var a = nz(r, -20, 20), b = nz(r, -20, 20); return { q: paren(a) + ' + ' + paren(b), a: a + b }; },
-      function (r) { var a = pick(r, [-12,-11,-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9,11,12]), b = pick(r, [-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9]); return { q: paren(a) + ' \u00d7 ' + paren(b), a: a * b }; },
-      function (r) { var a = ri(r, 11, 25); if (r() < 0.5) return { q: a + '<sup>2</sup>', a: a * a }; var s = ri(r, 6, 20); return { q: '\u221a' + (s * s), a: s }; },
-      function (r) { var b = pick(r, [2, 3, 5]), n = b === 2 ? ri(r, 4, 10) : (b === 3 ? ri(r, 3, 6) : ri(r, 2, 4)); return { q: b + '<sup>' + n + '</sup>', a: Math.pow(b, n) }; },
-      function (r) { var p = pick(r, [40, 60, 80, 120, 200]), d = pick(r, [10, 20, 25, 50]); return { q: 'Ένα προϊόν κοστίζει ' + p + ' € και έχει έκπτωση ' + d + '%. Ποια είναι η νέα τιμή;', a: p * (100 - d) / 100, note: 'Απάντηση σε ευρώ' }; },
-      function (r) { var ds = [2, 4, 5, 10], d1 = pick(r, ds), d2 = pick(r, ds), n1 = ri(r, 1, d1 - 1), n2 = ri(r, 1, d2 - 1); return { q: n1 + '/' + d1 + ' + ' + n2 + '/' + d2, a: r3(n1 / d1 + n2 / d2), note: 'Γράψε το αποτέλεσμα ως δεκαδικό αριθμό' }; },
-      function (r) { var a = ri(r, 2, 20), b = ri(r, 2, 6), c = ri(r, 2, 5); return { q: a + ' + ' + b + '<sup>2</sup> \u00d7 ' + c, a: a + b * b * c }; },
-      function (r) {
-        var t = pick(r, [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15], [7, 24, 25]]);
-        if (r() < 0.5) return { q: 'Ορθογώνιο τρίγωνο έχει κάθετες πλευρές ' + t[0] + ' και ' + t[1] + '. Πόση είναι η υποτείνουσα;', a: t[2] };
-        return { q: 'Ορθογώνιο τρίγωνο έχει υποτείνουσα ' + t[2] + ' και μία κάθετη πλευρά ' + t[0] + '. Πόση είναι η άλλη κάθετη;', a: t[1] };
-      },
-      function (r) {
-        for (var tries = 0; tries < 50; tries++) {
-          var m = ri(r, 20, 60), xs = [], s = 0;
-          for (var i = 0; i < 4; i++) { var v = ri(r, m - 15, m + 15); xs.push(v); s += v; }
-          var last = 5 * m - s;
-          if (last > 0 && last < 100) { xs.push(last); return { q: 'Ο μέσος όρος των ' + shuffle(r, xs).join(', ') . replace(/, ([^,]*)$/, ' και $1') + ' είναι;', a: m }; }
-        }
-        return { q: 'Ο μέσος όρος των 10, 20 και 30 είναι;', a: 20 };
+  /* 6η Δημοτικού, προχωρημένο */
+  var POOL_A = [
+    function (r) { var a = ri(r, 112, 489), b = ri(r, 12, 48); return { q: a + ' \u00d7 ' + b, a: a * b }; },
+    function (r) { var b = ri(r, 12, 45), q = ri(r, 25, 160); return { q: (b * q) + ' \u00f7 ' + b, a: q }; },
+    function (r, s) {
+      var b = ri(r, 7, 29), a = ri(r, 200, 999); while (a % b === 0) a++;
+      if (s() < 0.5) return { q: 'Στη διαίρεση ' + a + ' \u00f7 ' + b + ' ποιο είναι το υπόλοιπο;', a: a % b, note: 'Ευκλείδεια διαίρεση' };
+      return { q: 'Στη διαίρεση ' + a + ' \u00f7 ' + b + ' ποιο είναι το πηλίκο;', a: Math.floor(a / b), note: 'Ευκλείδεια διαίρεση, χωρίς δεκαδικά' };
+    },
+    function (r) { var a = ri(r, 12, 99) / 10, b = ri(r, 12, 99) / 10; return { q: num(a) + ' \u00d7 ' + num(b), a: r2(a * b) }; },
+    function (r) { var d = pick(r, [0.2, 0.25, 0.4, 0.5, 1.5, 2.5, 0.05, 0.1, 0.8]), q = ri(r, 3, 40), a = r2(q * d); return { q: num(a) + ' \u00f7 ' + num(d), a: q }; },
+    function (r, s) {
+      var ds = [2, 3, 4, 5, 6, 8, 10, 12], d1 = pick(r, ds), d2 = pick(r, ds); while (d2 === d1) d2 = pick(r, ds);
+      var sub = s() < 0.4, n1 = ri(r, 1, d1 - 1), n2 = ri(r, 1, d2 - 1);
+      while (sub && n1 * d2 <= n2 * d1) { n1 = ri(r, 1, d1 - 1); n2 = ri(r, 1, d2 - 1); }
+      var n = sub ? n1 * d2 - n2 * d1 : n1 * d2 + n2 * d1;
+      return Object.assign({ q: n1 + '/' + d1 + (sub ? ' \u2212 ' : ' + ') + n2 + '/' + d2 }, fx(red(n, d1 * d2)));
+    },
+    function (r, s) {
+      var d1 = ri(r, 2, 9), d2 = ri(r, 2, 9), n1 = ri(r, 1, d1 - 1), n2 = ri(r, 1, d2 - 1);
+      if (s() < 0.5) return Object.assign({ q: n1 + '/' + d1 + ' \u00d7 ' + n2 + '/' + d2 }, fx(red(n1 * n2, d1 * d2)));
+      return Object.assign({ q: n1 + '/' + d1 + ' \u00f7 ' + n2 + '/' + d2 }, fx(red(n1 * d2, d1 * n2)));
+    },
+    function (r) { var p = pick(r, [5, 15, 30, 35, 12, 8, 75, 40]), n = pick(r, [40, 60, 80, 120, 200, 240, 360, 400, 500]); return { q: p + '% του ' + n, a: r2(p * n / 100) }; },
+    function (r) { var p = pick(r, [10, 20, 25, 40, 50]), x = ri(r, 3, 40) * 20; return { q: 'Το ' + p + '% ενός αριθμού είναι ' + (p * x / 100) + '. Ποιος είναι ο αριθμός;', a: x }; },
+    function (r, s) {
+      var price = pick(r, [40, 60, 80, 120, 150, 200]), p = pick(r, [5, 10, 15, 20, 25, 30]), up = s() < 0.5;
+      return { q: 'Ένα προϊόν κοστίζει ' + price + ' € και η τιμή του ' + (up ? 'αυξάνεται' : 'μειώνεται') + ' κατά ' + p + '%. Ποια είναι η νέα τιμή;', a: r2(price * (100 + (up ? p : -p)) / 100), note: 'Απάντηση σε ευρώ' };
+    },
+    function (r, s) {
+      var t = ri(s, 0, 2);
+      if (t === 0) { var b = ri(r, 4, 20) * 2, h = ri(r, 3, 15); return { q: 'Ένα τρίγωνο έχει βάση ' + b + ' cm και ύψος ' + h + ' cm. Πόσο είναι το εμβαδόν του;', a: b * h / 2, note: 'Απάντηση σε cm²' }; }
+      if (t === 1) { var b2 = ri(r, 4, 20), h2 = ri(r, 3, 15); return { q: 'Ένα παραλληλόγραμμο έχει βάση ' + b2 + ' cm και ύψος ' + h2 + ' cm. Πόσο είναι το εμβαδόν του;', a: b2 * h2, note: 'Απάντηση σε cm²' }; }
+      var B = ri(r, 8, 20), bb = ri(r, 3, B - 2), h3 = 2 * ri(r, 2, 8);
+      return { q: 'Ένα τραπέζιο έχει βάσεις ' + B + ' cm και ' + bb + ' cm και ύψος ' + h3 + ' cm. Πόσο είναι το εμβαδόν του;', a: (B + bb) * h3 / 2, note: 'Απάντηση σε cm²' };
+    },
+    function (r, s) {
+      var rad = ri(r, 2, 20);
+      if (s() < 0.5) return { q: 'Ένας κύκλος έχει ακτίνα ' + rad + ' cm. Πόσο είναι το μήκος του;', a: r2(2 * 3.14 * rad), note: 'Χρησιμοποίησε π = 3,14. Απάντηση σε cm' };
+      return { q: 'Ένας κύκλος έχει ακτίνα ' + rad + ' cm. Πόσο είναι το εμβαδόν του;', a: r2(3.14 * rad * rad), note: 'Χρησιμοποίησε π = 3,14. Απάντηση σε cm²' };
+    },
+    function (r) { var a = ri(r, 3, 15), b = ri(r, 3, 12), c = ri(r, 2, 10); return { q: 'Ένα ορθογώνιο παραλληλεπίπεδο έχει διαστάσεις ' + a + ' cm, ' + b + ' cm και ' + c + ' cm. Πόσος είναι ο όγκος του;', a: a * b * c, note: 'Απάντηση σε cm³' }; },
+    function (r, s) {
+      var t = ri(s, 0, 4);
+      if (t === 0) { var x = ri(r, 11, 95) / 10; return { q: 'Μετέτρεψε ' + num(x) + ' km σε μέτρα.', a: Math.round(x * 1000), note: 'Απάντηση σε m' }; }
+      if (t === 1) { var g = ri(r, 5, 95) * 100; return { q: 'Μετέτρεψε ' + g + ' g σε κιλά.', a: r3(g / 1000), note: 'Απάντηση σε kg' }; }
+      if (t === 2) { var m = ri(r, 11, 99) / 10; return { q: 'Μετέτρεψε ' + num(m) + ' m σε εκατοστά.', a: Math.round(m * 100), note: 'Απάντηση σε cm' }; }
+      if (t === 3) { var l = ri(r, 11, 99) / 10; return { q: 'Μετέτρεψε ' + num(l) + ' λίτρα σε ml.', a: Math.round(l * 1000), note: 'Απάντηση σε ml' }; }
+      var mi = pick(r, [90, 150, 210, 270, 330]); return { q: 'Μετέτρεψε ' + mi + ' λεπτά σε ώρες.', a: r2(mi / 60), note: 'Γράψε το αποτέλεσμα με υποδιαστολή' };
+    },
+    function (r, s) {
+      var v = pick(r, [40, 60, 80, 90, 100, 120]), t = pick(r, [1.5, 2.5, 3.5, 4.5, 0.5]);
+      if (s() < 0.5) return { q: 'Ένα αυτοκίνητο κινείται με σταθερή ταχύτητα ' + v + ' km/h. Πόσα km διανύει σε ' + num(t) + ' ώρες;', a: r2(v * t), note: 'Απάντηση σε km' };
+      return { q: 'Ένα αυτοκίνητο διανύει ' + num(r2(v * t)) + ' km σε ' + num(t) + ' ώρες με σταθερή ταχύτητα. Ποια είναι η ταχύτητά του;', a: v, note: 'Απάντηση σε km/h' };
+    },
+    function (r) {
+      var p = pick(r, [1.5, 2.5, 0.8, 3.2, 1.25, 4]), n1 = ri(r, 3, 8), n2 = ri(r, n1 + 1, 15);
+      return { q: 'Τα ' + n1 + ' τετράδια κοστίζουν ' + num(r2(p * n1)) + ' €. Πόσο κοστίζουν τα ' + n2 + ' τετράδια;', a: r2(p * n2), note: 'Απάντηση σε ευρώ' };
+    },
+    function (r) {
+      var a = ri(r, 1, 4), b = a + ri(r, 1, 4); while (gcd(a, b) !== 1) { a = ri(r, 1, 4); b = a + ri(r, 1, 4); } var k = ri(r, 12, 60), total = (a + b) * k;
+      return { q: 'Μοιράζονται ' + total + ' € σε δύο παιδιά με αναλογία ' + a + ' : ' + b + '. Πόσα ευρώ παίρνει το παιδί με το μεγαλύτερο μερίδιο;', a: b * k, note: 'Απάντηση σε ευρώ' };
+    },
+    function (r, s) {
+      var a = ri(r, 2, 9), b = ri(r, 2, 9), c = ri(r, 2, 9), d = ri(r, 2, 9), t = ri(s, 0, 2);
+      if (t === 0) return { q: a + ' + ' + b + ' \u00d7 (' + c + ' + ' + d + ')', a: a + b * (c + d), note: 'Πρώτα η παρένθεση, μετά ο πολλαπλασιασμός' };
+      if (t === 1) return { q: (a * b) + ' \u00f7 ' + b + ' + ' + c + ' \u00d7 ' + d, a: a + c * d };
+      var e = ri(r, 4, 6); return { q: sup(e, 3) + ' \u2212 ' + b + ' \u00d7 ' + c, a: e * e * e - b * c };
+    },
+    function (r) {
+      for (var tries = 0; tries < 50; tries++) {
+        var m = ri(r, 20, 60), xs = [], s = 0;
+        for (var i = 0; i < 4; i++) { var v = ri(r, m - 15, m + 15); xs.push(v); s += v; }
+        var last = 5 * m - s;
+        if (last > 0 && last < 100) { xs.push(last); return { q: 'Ποιος είναι ο μέσος όρος των αριθμών ' + lst(shuffle(r, xs)) + ';', a: m }; }
       }
-    ]
-  };
+      return { q: 'Ποιος είναι ο μέσος όρος των αριθμών 10, 20 και 30;', a: 20 };
+    },
+    function (r) { var s = ri(r, 6 * 60, 19 * 60), d = ri(r, 70, 240); return { q: 'Ένα τρένο ξεκινά στις ' + hm(s) + ' και φτάνει στις ' + hm(s + d) + '. Πόσα λεπτά διαρκεί η διαδρομή;', a: d, note: 'Απάντηση σε λεπτά' }; }
+  ];
 
-  function buildExercises(id, day, level) {
-    var r = mulberry32(hash(id + '|' + day + '|' + level));
-    var pool = POOLS[level], idx = pool.map(function (_, i) { return i; });
-    var order = shuffle(r, idx).concat(shuffle(r, idx)).slice(0, 10);
-    return order.map(function (k) { return pool[k](r); });
+  /* 1η Γυμνασίου, πρώτο εξάμηνο */
+  var POOL_B = [
+    function (r) { var caps = { 2: 10, 3: 6, 4: 5, 5: 4, 6: 4, 7: 3, 8: 3, 9: 3, 10: 5 }, b = pick(r, [2, 3, 4, 5, 6, 7, 8, 9, 10]), n = ri(r, 2, caps[b]); return { q: sup(b, n), a: Math.pow(b, n), note: 'Υπολόγισε τη δύναμη' }; },
+    function (r, s) {
+      var b = pick(r, [2, 3, 5, 7, 10]), t = ri(s, 0, 2), m = ri(r, 2, 9), n = ri(r, 2, 7);
+      if (t === 0) return { q: 'Βρες το x: ' + sup(b, m) + ' \u00d7 ' + sup(b, n) + ' = ' + sup(b, 'x'), a: m + n, note: 'Ιδιότητες των δυνάμεων' };
+      if (t === 1) return { q: 'Βρες το x: ' + sup(b, m + n) + ' \u00f7 ' + sup(b, n) + ' = ' + sup(b, 'x'), a: m, note: 'Ιδιότητες των δυνάμεων' };
+      var m3 = ri(r, 2, 5), n3 = ri(r, 2, 4); return { q: 'Βρες το x: (' + sup(b, m3) + ')<sup>' + n3 + '</sup> = ' + sup(b, 'x'), a: m3 * n3, note: 'Ιδιότητες των δυνάμεων' };
+    },
+    function (r) {
+      var g = pick(r, [2, 3, 4, 5, 6, 8, 9, 12, 15]), m1 = ri(r, 2, 9), m2 = ri(r, 2, 9); while (m2 === m1) m2 = ri(r, 2, 9);
+      var a = g * m1, b = g * m2; return { q: 'Ποιος είναι ο Μέγιστος Κοινός Διαιρέτης (ΜΚΔ) των ' + a + ' και ' + b + ';', a: gcd(a, b) };
+    },
+    function (r) { var p = pick(r, [[4, 6], [6, 8], [9, 12], [10, 15], [12, 18], [8, 12], [14, 21], [15, 20], [6, 15], [18, 24]]); return { q: 'Ποιο είναι το Ελάχιστο Κοινό Πολλαπλάσιο (ΕΚΠ) των ' + p[0] + ' και ' + p[1] + ';', a: lcm(p[0], p[1]) }; },
+    function (r) {
+      var pr = pick(r, [[2, 3], [3, 5], [2, 5], [3, 4], [2, 9], [5, 3]]);
+      for (var tries = 0; tries < 100; tries++) {
+        var set = [], cnt = 0;
+        while (set.length < 6) { var v = ri(r, 20, 200); if (set.indexOf(v) < 0) set.push(v); }
+        set.forEach(function (v) { if (v % pr[0] === 0 && v % pr[1] === 0) cnt++; });
+        if (cnt >= 1 && cnt <= 3) return { q: 'Πόσοι από τους αριθμούς ' + lst(set) + ' διαιρούνται και με το ' + pr[0] + ' και με το ' + pr[1] + ';', a: cnt };
+      }
+      return { q: 'Πόσοι από τους αριθμούς 12, 15, 18, 30 και 45 διαιρούνται και με το 3 και με το 5;', a: 2 };
+    },
+    function (r) { var n = pick(r, [12, 18, 20, 24, 28, 30, 36, 40, 45, 48, 50, 60, 72, 100]); return { q: 'Πόσους θετικούς διαιρέτες έχει ο αριθμός ' + n + ';', a: ndiv(n) }; },
+    function (r, s) {
+      if (s() < 0.5) { var n = pick(r, [20, 30, 40, 50]), c = 0; for (var i = 2; i < n; i++) if (isPrime(i)) c++; return { q: 'Πόσοι πρώτοι αριθμοί είναι μικρότεροι του ' + n + ';', a: c }; }
+      var m = pick(r, [42, 66, 84, 90, 110, 126, 130, 154, 165, 198, 210, 220]), best = 1;
+      for (var k = 2; k <= m; k++) if (m % k === 0 && isPrime(k)) best = k;
+      return { q: 'Ποιος είναι ο μεγαλύτερος πρώτος παράγοντας του ' + m + ';', a: best };
+    },
+    function (r) { var d = ri(r, 5, 15), pq = ri(r, 3, 20), u = ri(r, 1, d - 1); return { q: 'Σε μια Ευκλείδεια διαίρεση ο διαιρέτης είναι ' + d + ', το πηλίκο ' + pq + ' και το υπόλοιπο ' + u + '. Ποιος είναι ο διαιρετέος;', a: d * pq + u }; },
+    function (r, s) {
+      var t = ri(s, 0, 3);
+      if (t === 0) { var x = ri(r, 2, 15), a = ri(r, 2, 9), minus = s() < 0.4, b = minus ? ri(r, 1, Math.min(30, a * x - 1)) : ri(r, 1, 30); return { q: a + 'x ' + (minus ? '\u2212 ' : '+ ') + b + ' = ' + (minus ? a * x - b : a * x + b), a: x, note: 'Βρες το x' }; }
+      if (t === 1) { var x1 = ri(r, 1, 12), a1 = ri(r, 4, 9), c1 = ri(r, 1, a1 - 1), b1 = ri(r, 1, 20); return { q: a1 + 'x + ' + b1 + ' = ' + c1 + 'x + ' + (b1 + (a1 - c1) * x1), a: x1, note: 'Βρες το x' }; }
+      if (t === 2) { var k = ri(r, 2, 9), x2 = k * ri(r, 2, 12), b2 = ri(r, 1, 15); return { q: 'x \u00f7 ' + k + ' + ' + b2 + ' = ' + (x2 / k + b2), a: x2, note: 'Βρες το x' }; }
+      var x3 = ri(r, 1, 12), a3 = ri(r, 2, 9), b3 = ri(r, 1, 9); return { q: a3 + '(x + ' + b3 + ') = ' + a3 * (x3 + b3), a: x3, note: 'Βρες το x' };
+    },
+    function (r, s) {
+      var k = ri(r, 2, 9), x = ri(r, 2, 25), plus = s() < 0.6, b = plus ? ri(r, 3, 30) : ri(r, 1, Math.min(30, k * x - 1));
+      return { q: 'Σκέφτηκα έναν αριθμό, τον πολλαπλασίασα με ' + k + ' και ' + (plus ? 'πρόσθεσα ' : 'αφαίρεσα ') + b + '. Βρήκα ' + (plus ? k * x + b : k * x - b) + '. Ποιον αριθμό σκέφτηκα;', a: x };
+    },
+    function (r, s) {
+      var q = ri(r, 3, 12), p; do { p = ri(r, 1, q - 1); } while (gcd(p, q) !== 1);
+      var k = ri(r, 2, 7);
+      if (s() < 0.5) return { q: p + '/' + q + ' = x/' + (q * k), a: p * k, note: 'Βρες το x (ισοδύναμα κλάσματα)' };
+      return Object.assign({ q: 'Απλοποίησε το κλάσμα ' + (p * k) + '/' + (q * k) }, fx([p, q]));
+    },
+    function (r) {
+      for (var t = 0; t < 100; t++) {
+        var ds = [2, 3, 4, 6, 12], d1 = pick(r, ds), d2 = pick(r, ds), d3 = pick(r, ds);
+        if (d1 === d2 || d2 === d3) continue;
+        var n1 = ri(r, 1, d1 - 1), n2 = ri(r, 1, d2 - 1), n3 = ri(r, 1, d3 - 1), L = lcm(lcm(d1, d2), d3);
+        var v = n1 * (L / d1) + n2 * (L / d2) - n3 * (L / d3);
+        if (v > 0) return Object.assign({ q: n1 + '/' + d1 + ' + ' + n2 + '/' + d2 + ' \u2212 ' + n3 + '/' + d3 }, fx(red(v, L)));
+      }
+      return Object.assign({ q: '1/2 + 1/3 \u2212 1/6' }, fx([2, 3]));
+    },
+    function (r) { var d = pick(r, [2, 4, 5, 8, 10, 20, 25]), n = ri(r, 1, d - 1); return { q: 'Γράψε το κλάσμα ' + n + '/' + d + ' ως δεκαδικό αριθμό.', a: n / d, note: 'Γράψε το αποτέλεσμα με υποδιαστολή' }; },
+    function (r, s) {
+      if (s() < 0.5) { var p = pick(r, [10, 20, 25, 40, 50, 60, 75]), t = 20 * ri(r, 2, 15), part = p * t / 100; return { q: 'Τι ποσοστό του ' + t + ' είναι το ' + part + ';', a: p, note: 'Γράψε μόνο τον αριθμό, χωρίς το %' }; }
+      var q2 = pick(r, [10, 20, 25]), price = pick(r, [100, 200, 80, 60]);
+      return { q: 'Μια τιμή ' + price + ' € αυξάνεται κατά ' + q2 + '% και μετά μειώνεται κατά ' + q2 + '%. Ποια είναι η τελική τιμή;', a: r2(price * (100 + q2) / 100 * (100 - q2) / 100), note: 'Απάντηση σε ευρώ' };
+    },
+    function (r) {
+      var q = ri(r, 3, 9), p; do { p = ri(r, 1, q - 1); } while (gcd(p, q) !== 1);
+      var k = ri(r, 2, 6); return { q: p + '/' + q + ' = ' + (p * k) + '/x', a: q * k, note: 'Αναλογία. Βρες το x' };
+    },
+    function (r, s) {
+      if (s() < 0.5) { var c0 = ri(r, 1, 9), d = ri(r, c0 + 1, c0 + 12); return { q: 'Η θερμοκρασία ήταν ' + c0 + ' °C και έπεσε κατά ' + d + ' °C. Πόση είναι τώρα;', a: c0 - d, note: 'Απάντηση σε °C, μπορεί να είναι αρνητική' }; }
+      var c2 = ri(r, 3, 15), u = ri(r, c2 + 1, c2 + 10); return { q: 'Η θερμοκρασία ήταν \u2212' + c2 + ' °C και ανέβηκε κατά ' + u + ' °C. Πόση είναι τώρα;', a: u - c2, note: 'Απάντηση σε °C' };
+    },
+    function (r, s) {
+      var t = ri(s, 0, 4);
+      if (t === 0) { var x = ri(r, 30, 80), y = ri(r, 30, 120 - x); return { q: 'Σε ένα τρίγωνο δύο γωνίες είναι ' + x + '° και ' + y + '°. Πόση είναι η τρίτη γωνία;', a: 180 - x - y, note: 'Απάντηση σε μοίρες' }; }
+      if (t === 1) { var a = ri(r, 10, 80); return { q: 'Δύο γωνίες είναι συμπληρωματικές και η μία είναι ' + a + '°. Πόση είναι η άλλη;', a: 90 - a, note: 'Απάντηση σε μοίρες' }; }
+      if (t === 2) { var b = ri(r, 20, 160); return { q: 'Δύο γωνίες είναι παραπληρωματικές και η μία είναι ' + b + '°. Πόση είναι η άλλη;', a: 180 - b, note: 'Απάντηση σε μοίρες' }; }
+      if (t === 3) { var c1 = ri(r, 60, 120), c2 = ri(r, 60, 120), c3 = ri(r, 40, 100); return { q: 'Σε ένα τετράπλευρο τρεις γωνίες είναι ' + c1 + '°, ' + c2 + '° και ' + c3 + '°. Πόση είναι η τέταρτη;', a: 360 - c1 - c2 - c3, note: 'Το άθροισμα των γωνιών τετραπλεύρου είναι 360°' }; }
+      var ap = 2 * ri(r, 10, 70); return { q: 'Ένα ισοσκελές τρίγωνο έχει γωνία κορυφής ' + ap + '°. Πόση είναι κάθε γωνία της βάσης;', a: (180 - ap) / 2, note: 'Απάντηση σε μοίρες' };
+    },
+    function (r) {
+      var W = ri(r, 10, 20), H = ri(r, 8, 15), cw = ri(r, 2, W - 4), ch = ri(r, 2, H - 4);
+      return { q: 'Από ένα ορθογώνιο ' + W + ' cm \u00d7 ' + H + ' cm κόβουμε από τη γωνία ένα ορθογώνιο ' + cw + ' cm \u00d7 ' + ch + ' cm. Πόσο είναι το εμβαδόν που απομένει;', a: W * H - cw * ch, note: 'Απάντηση σε cm²' };
+    },
+    function (r, s) {
+      var a = ri(r, 11, 999) / pick(r, [10, 100]), n = ri(r, 1, 3);
+      if (s() < 0.5) return { q: num(a) + ' \u00d7 ' + sup(10, n), a: Math.round(a * Math.pow(10, n) * 1e6) / 1e6 };
+      return { q: num(a) + ' \u00f7 ' + sup(10, n), a: Math.round(a / Math.pow(10, n) * 1e8) / 1e8 };
+    },
+    function (r) {
+      for (var t = 0; t < 50; t++) {
+        var a = ri(r, 2, 9), b = ri(r, 2, 9), c = ri(r, 2, 9), d = ri(r, 2, 9), v = (a + b) * (a + b) - c * d;
+        if (v > 0) return { q: '(' + a + ' + ' + b + ')<sup>2</sup> \u2212 ' + c + ' \u00d7 ' + d, a: v };
+      }
+      return { q: '(3 + 4)<sup>2</sup> \u2212 5 \u00d7 6', a: 19 };
+    },
+    function (r, s) {
+      var w = ri(r, 2, 12);
+      if (s() < 0.5) { var k = ri(r, 2, 5); return { q: 'Ένα ορθογώνιο έχει μήκος ' + k + ' φορές το πλάτος του και περίμετρο ' + 2 * (k + 1) * w + ' cm. Πόσο είναι το πλάτος του;', a: w, note: 'Απάντηση σε cm' }; }
+      var e = ri(r, 2, 8); return { q: 'Ένα ορθογώνιο έχει μήκος κατά ' + e + ' cm μεγαλύτερο από το πλάτος του και περίμετρο ' + 2 * (2 * w + e) + ' cm. Πόσο είναι το πλάτος του;', a: w, note: 'Απάντηση σε cm' };
+    },
+    function (r) {
+      for (var t = 0; t < 100; t++) {
+        var m = pick(r, [6, 7, 7.5, 8, 8.5]), total = 4 * m, xs = [ri(r, 5, 10), ri(r, 5, 10), ri(r, 5, 10)], last = total - xs[0] - xs[1] - xs[2];
+        if (last >= 4 && last <= 10 && last === Math.floor(last)) return { q: 'Ένας μαθητής πήρε ' + lst(xs) + ' σε τρία διαγωνίσματα. Τι βαθμό πρέπει να πάρει στο τέταρτο, για να έχει μέσο όρο ' + num(m) + ';', a: last };
+      }
+      return { q: 'Ένας μαθητής πήρε 8, 8 και 8 σε τρία διαγωνίσματα. Τι βαθμό πρέπει να πάρει στο τέταρτο, για να έχει μέσο όρο 8;', a: 8 };
+    }
+  ];
+
+  function take(r, pool, n) {
+    var idx = pool.map(function (_, i) { return i; });
+    var order = shuffle(r, idx).concat(shuffle(r, idx)).slice(0, n);
+    return order.map(function (k) { return pool[k]; });
+  }
+  /* Τα δύο παιδιά έχουν τα ίδια είδη ασκήσεων (κοινός σπόρος), με διαφορετικούς αριθμούς και διαφορετική σειρά. */
+  function buildExercises(id, day, level, sib) {
+    var base = day + '|' + level;
+    var rs = mulberry32(hash('shared|' + base));
+    var fns = level === 1 ? take(rs, POOL_A, 10) : level === 2 ? take(rs, POOL_B, 10) : shuffle(rs, take(rs, POOL_A, 5).concat(take(rs, POOL_B, 5)));
+    function make(kid, i, attempt) {
+      return fns[i](mulberry32(hash(kid + '|' + base + '|' + i + '|' + attempt)), mulberry32(hash('shared|' + base + '|' + i)));
+    }
+    var items = fns.map(function (_, i) {
+      var e = make(id, i, 0);
+      if (sib) { var o = make(sib, i, 0), t = 1; while (e.q === o.q && t < 40) { e = make(id, i, t); t++; } }
+      return e;
+    });
+    return shuffle(mulberry32(hash(id + '|' + base + '|order')), items);
   }
   /*GEN-END*/
 
-  var LEVEL_NAMES = { 1: 'Δημοτικό Γ–Δ', 2: 'Δημοτικό Ε–ΣΤ', 3: 'Γυμνάσιο' };
   function $(s) { return document.querySelector(s); }
   function load(key, def) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
   function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { } }
@@ -300,24 +498,43 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function hh(h) { return pad(h) + ':00'; }
 
-  var skey = 'maths:' + CFG.id + ':settings';
-  var settings = Object.assign({ level: 2, startHour: 9, unlockAll: false }, load(skey, {}));
-  var day, ex, prog;
+  var PARENT = ['gptheod', 'gmail.com'].join('@');
+  var skey = 'maths:' + CFG.id + ':settings2';
+  var settings = Object.assign({ level: 3, startHour: 9, unlockAll: false, allowEarly: true }, load(skey, {}));
+  var day, ex, prog, lastNext = -2;
 
   function pkey() { return 'maths:' + CFG.id + ':' + day + ':' + settings.level; }
-  function fresh() { return ex.map(function () { return { tries: 0, status: 'open', first: false }; }); }
+  function fresh() { return ex.map(function () { return { tries: 0, status: 'open', first: false, early: false }; }); }
   function buildDay() {
     day = todayStr();
-    ex = buildExercises(CFG.id, day, settings.level);
+    ex = buildExercises(CFG.id, day, settings.level, CFG.sib || null);
     var saved = load(pkey(), null);
     prog = (saved && saved.length === 10) ? saved : fresh();
   }
-  function isUnlocked(i) { return settings.unlockAll || new Date().getHours() >= settings.startHour + i; }
-  function ansText(a) { return String(a).replace('.', ',').replace('-', '\u2212'); }
+  function isUnlocked(i) { return settings.unlockAll || !!(prog[i] && prog[i].early) || new Date().getHours() >= settings.startHour + i; }
+  function firstLocked() { for (var i = 0; i < 10; i++) if (prog[i].status === 'open' && !isUnlocked(i)) return i; return -1; }
+  function ansText(e) { return e.show ? e.show : String(e.a).replace('.', ',').replace('-', '\u2212'); }
   function parseAns(s) {
     s = s.replace(/\s/g, '').replace(',', '.').replace(/[\u2212\u2013\u2014]/g, '-');
-    if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
-    return Number(s);
+    var m = s.match(/^(-?\d+)\/(\d+)$/);
+    if (m) { var n = Number(m[1]), d = Number(m[2]); if (d === 0) return null; return { v: n / d, n: n, d: d, frac: true }; }
+    if (/^-?\d+(\.\d+)?$/.test(s)) return { v: Number(s), frac: false };
+    return null;
+  }
+  function plain(h) { return h.replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, ''); }
+  function helpLine(i) { var e = ex[i]; return '\u2022 Άσκηση ' + (i + 1) + ': ' + plain(e.q) + (e.note ? ' [' + e.note + ']' : '') + ' (σωστή απάντηση: ' + ansText(e) + ')'; }
+  function helpText() {
+    var stuck = [], miss = [];
+    for (var i = 0; i < 10; i++) {
+      if (prog[i].status === 'stuck') stuck.push(helpLine(i));
+      if (prog[i].status === 'miss') miss.push(helpLine(i));
+    }
+    if (!stuck.length && !miss.length) return '';
+    var d = new Date().toLocaleDateString('el-GR', { day: 'numeric', month: 'long' });
+    var t = CFG.name + ', ' + d + '\n';
+    if (stuck.length) t += '\nΔεν μπορώ να τις λύσω:\n' + stuck.join('\n') + '\n';
+    if (miss.length) t += '\nΈκανα λάθος 3 φορές:\n' + miss.join('\n') + '\n';
+    return t.trim();
   }
 
   function cardEl(i) {
@@ -326,43 +543,76 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
     var cls = 'card', html = '<div class="num">' + (i + 1) + '</div>';
     if (p.status === 'ok') {
       cls += ' ok';
-      html += '<p class="q">' + e.q + '</p><p class="result">Σωστά! Απάντηση: ' + ansText(e.a) + (p.first ? ' (με την πρώτη)' : '') + '</p>';
+      html += '<p class="q">' + e.q + '</p><p class="result">Σωστά! Απάντηση: ' + ansText(e) + (p.first ? ' (με την πρώτη)' : '') + '</p>';
     } else if (p.status === 'miss') {
       cls += ' miss';
-      html += '<p class="q">' + e.q + '</p><p class="result">Η σωστή απάντηση ήταν ' + ansText(e.a) + '. Θα τα καταφέρεις την επόμενη φορά.</p>';
+      html += '<p class="q">' + e.q + '</p><p class="result">Η σωστή απάντηση ήταν ' + ansText(e) + '. Θα τη δούμε μαζί.</p>';
+    } else if (p.status === 'stuck') {
+      cls += ' stuck';
+      html += '<p class="q">' + e.q + '</p>' + (e.note ? '<p class="note">' + e.note + '</p>' : '') +
+        '<p class="result">Σημειώθηκε για βοήθεια. Θα τη δούμε μαζί.</p><div class="row"><button type="button" class="ghost small retry">Δοκίμασε ξανά</button></div>';
     } else if (!isUnlocked(i)) {
       cls += ' locked';
       html += '<p class="q">Ξεκλειδώνει στις ' + hh(settings.startHour + i) + '</p>';
+      if (settings.allowEarly && i === firstLocked()) html += '<div class="row"><button type="button" class="unlock">Ξεκλείδωσε</button></div>';
     } else {
       html += '<p class="q">' + e.q + '</p>' + (e.note ? '<p class="note">' + e.note + '</p>' : '') +
-        '<div class="row"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="' + (settings.level === 3 ? 'text' : 'decimal') + '" aria-label="Απάντηση στην άσκηση ' + (i + 1) + '" placeholder="Η απάντησή σου">' +
-        '<button type="button">Έλεγχος</button></div><p class="fb" aria-live="polite">' + (p.tries > 0 ? 'Όχι ακόμα. Δοκίμασε ξανά (προσπάθεια ' + (p.tries + 1) + ' από 3).' : '') + '</p>';
+        '<div class="row"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="Απάντηση στην άσκηση ' + (i + 1) + '" placeholder="Η απάντησή σου">' +
+        '<button type="button" class="check">Έλεγχος</button></div><p class="fb" aria-live="polite">' + (p.tries > 0 ? 'Όχι ακόμα. Δοκίμασε ξανά (προσπάθεια ' + (p.tries + 1) + ' από 3).' : '') + '</p>' +
+        '<button type="button" class="ghost small stuckbtn">Δεν μπορώ να την λύσω</button>';
     }
     el.className = cls;
     el.innerHTML = html;
-    var input = el.querySelector('input'), btn = el.querySelector('button');
+    var input = el.querySelector('input');
     if (input) {
       var go = function () { submit(i, input.value, el); };
-      btn.addEventListener('click', go);
+      el.querySelector('.check').addEventListener('click', go);
       input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') go(); });
+      el.querySelector('.stuckbtn').addEventListener('click', function () { setStatus(i, 'stuck'); });
     }
+    var ub = el.querySelector('.unlock');
+    if (ub) ub.addEventListener('click', function () { unlockEarly(i); });
+    var rb = el.querySelector('.retry');
+    if (rb) rb.addEventListener('click', function () { setStatus(i, 'open', true); });
     return el;
   }
 
+  function replaceCard(i, focus) {
+    var old = $('#c' + i), n = cardEl(i);
+    old.replaceWith(n);
+    if (focus) { var inp = n.querySelector('input'); if (inp) { inp.focus(); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); } }
+    return n;
+  }
+  function refreshLocked() {
+    for (var i = 0; i < 10; i++) { var el = $('#c' + i); if (el && el.classList.contains('locked')) replaceCard(i, false); }
+    lastNext = firstLocked();
+  }
+  function unlockEarly(i) {
+    prog[i].early = true; save(pkey(), prog);
+    replaceCard(i, true);
+    refreshLocked();
+    updateHeader();
+  }
+  function setStatus(i, status, focus) {
+    prog[i].status = status; save(pkey(), prog);
+    replaceCard(i, !!focus);
+    updateHeader();
+  }
+
   function submit(i, raw, el) {
-    var v = parseAns(raw);
-    var fb = el.querySelector('.fb');
-    if (isNaN(v)) { fb.textContent = 'Γράψε έναν αριθμό, για παράδειγμα 42 ή 3,5.'; return; }
-    var p = prog[i];
-    if (Math.abs(v - ex[i].a) < 1e-6) {
+    var pa = parseAns(raw), fb = el.querySelector('.fb');
+    if (!pa) { fb.textContent = 'Γράψε έναν αριθμό ή ένα κλάσμα, για παράδειγμα 42, 3,5 ή 7/12.'; return; }
+    var e = ex[i], p = prog[i];
+    var match = Math.abs(pa.v - e.a) < 1e-6;
+    if (match && e.reduced && pa.frac && gcd(pa.n, pa.d) !== 1) { fb.textContent = 'Η τιμή είναι σωστή, αλλά απλοποίησε το κλάσμα κι άλλο.'; return; }
+    if (match) {
       p.first = p.tries === 0; p.status = 'ok';
     } else {
       p.tries++;
       if (p.tries >= 3) p.status = 'miss';
     }
     save(pkey(), prog);
-    var n = cardEl(i);
-    el.replaceWith(n);
+    var n = replaceCard(i, false);
     if (p.status === 'open') {
       n.classList.add('shake');
       var inp = n.querySelector('input'); if (inp) inp.focus();
@@ -373,31 +623,55 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
   function renderAll() {
     var list = $('#list'); list.innerHTML = '';
     for (var i = 0; i < 10; i++) list.appendChild(cardEl(i));
+    lastNext = firstLocked();
     updateHeader();
   }
 
   function updateHeader() {
-    var done = 0, firsts = 0, dots = '';
-    var nowIdx = -1;
+    var okc = 0, miss = 0, stuck = 0, open = 0, firsts = 0, dots = '', nowIdx = -1;
     for (var i = 0; i < 10; i++) {
       var s = prog[i].status;
-      if (s !== 'open') done++;
+      if (s === 'ok') okc++; else if (s === 'miss') miss++; else if (s === 'stuck') stuck++; else open++;
       if (prog[i].first) firsts++;
       if (s === 'open' && isUnlocked(i) && nowIdx < 0) nowIdx = i;
-      dots += '<span class="dot ' + (s === 'ok' ? 'ok' : s === 'miss' ? 'miss' : (i === nowIdx ? 'now' : '')) + '"></span>';
+      dots += '<span class="dot ' + (s === 'ok' ? 'ok' : s === 'miss' ? 'miss' : s === 'stuck' ? 'stuck' : (i === nowIdx ? 'now' : '')) + '"></span>';
     }
     $('#dots').innerHTML = dots;
-    $('#count').textContent = done + ' από 10';
+    var done = okc + miss;
+    $('#count').textContent = done + ' από 10' + (stuck ? ', ' + stuck + ' για βοήθεια' : '');
     var next = '';
-    for (var j = 0; j < 10; j++) { if (!isUnlocked(j)) { next = 'Επόμενη άσκηση στις ' + hh(settings.startHour + j); break; } }
-    if (done === 10) next = 'Τελείωσες για σήμερα';
+    for (var j = 0; j < 10; j++) { if (prog[j].status === 'open' && !isUnlocked(j)) { next = 'Επόμενη άσκηση στις ' + hh(settings.startHour + j); break; } }
+    if (open === 0) next = 'Τελείωσες για σήμερα';
     else if (!next) next = 'Όλες οι ασκήσεις είναι ανοιχτές';
     $('#next').textContent = next;
+
     var b = $('#banner');
-    if (done === 10) {
+    if (open === 0) {
       b.hidden = false;
-      b.textContent = 'Μπράβο ' + CFG.voc + '! Έλυσες και τις 10 ασκήσεις. ' + firsts + ' από 10 σωστές με την πρώτη.';
+      b.textContent = 'Μπράβο ' + CFG.voc + '! Τελείωσες τη σημερινή προπόνηση. ' + firsts + ' από 10 σωστές με την πρώτη.' +
+        (stuck === 1 ? ' Μία άσκηση περιμένει βοήθεια.' : stuck > 1 ? ' ' + stuck + ' ασκήσεις περιμένουν βοήθεια.' : '');
     } else { b.hidden = true; }
+
+    var t = helpText(), n = stuck + miss;
+    $('#helpbox').hidden = !n;
+    $('#helptext').textContent = n === 1 ? 'Μία άσκηση θέλει βοήθεια. Στείλε τη λίστα στον γονιό σου.' : n + ' ασκήσεις θέλουν βοήθεια. Στείλε τη λίστα στον γονιό σου.';
+    $('#viberlink').href = 'viber://forward?text=' + encodeURIComponent(t);
+    $('#maillink').href = 'mailto:' + PARENT + '?subject=' + encodeURIComponent(CFG.name + ': ασκήσεις για βοήθεια') + '&body=' + encodeURIComponent(t);
+    $('#helplist').textContent = t || 'Δεν υπάρχει καμία άσκηση για βοήθεια.';
+  }
+
+  function sendHelp() {
+    var t = helpText(), msg = $('#sendmsg');
+    if (!t) return;
+    if (navigator.share) { navigator.share({ text: t }).catch(function () { }); return; }
+    var done = function () { msg.textContent = 'Η λίστα αντιγράφηκε. Επικόλλησέ τη σε ένα μήνυμα στον γονιό σου.'; };
+    var fallback = function () {
+      var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { msg.textContent = 'Δεν έγινε αντιγραφή. Δείξε την οθόνη στον γονιό σου.'; }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
   }
 
   function tick() {
@@ -405,8 +679,9 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
     var changed = false;
     for (var i = 0; i < 10; i++) {
       var el = $('#c' + i);
-      if (el && el.classList.contains('locked') && isUnlocked(i)) { el.replaceWith(cardEl(i)); changed = true; }
+      if (el && el.classList.contains('locked') && isUnlocked(i)) { replaceCard(i, false); changed = true; }
     }
+    if (firstLocked() !== lastNext) { refreshLocked(); changed = true; }
     if (changed) updateHeader();
   }
 
@@ -417,9 +692,12 @@ label.check { display: flex; gap: 10px; align-items: center; margin-top: 12px; f
     $('#level').value = String(settings.level);
     start.value = String(settings.startHour);
     $('#unlockall').checked = !!settings.unlockAll;
+    $('#allowearly').checked = !!settings.allowEarly;
     $('#level').addEventListener('change', function (e) { settings.level = Number(e.target.value); save(skey, settings); buildDay(); renderAll(); });
     start.addEventListener('change', function (e) { settings.startHour = Number(e.target.value); save(skey, settings); renderAll(); });
     $('#unlockall').addEventListener('change', function (e) { settings.unlockAll = e.target.checked; save(skey, settings); renderAll(); });
+    $('#allowearly').addEventListener('change', function (e) { settings.allowEarly = e.target.checked; save(skey, settings); refreshLocked(); });
+    $('#sendhelp').addEventListener('click', sendHelp);
     var rb = $('#reset'), armed = false, timer = null;
     rb.addEventListener('click', function () {
       if (!armed) {
