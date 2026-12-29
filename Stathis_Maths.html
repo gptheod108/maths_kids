@@ -485,8 +485,9 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
     var order = shuffle(r, idx).concat(shuffle(r, idx)).slice(0, n);
     return order.map(function (k) { return pool[k]; });
   }
-  /* Τα δύο παιδιά έχουν τα ίδια είδη ασκήσεων (κοινός σπόρος), με διαφορετικούς αριθμούς και διαφορετική σειρά. */
   function buildExercises(id, day, level, sib) {
+    /* Από 30/12/2026 και τα δύο παιδιά έχουν ακριβώς τις ίδιες ασκήσεις, με την ίδια αρίθμηση. */
+    if (day >= '2026-12-30') { id = 'common'; sib = null; }
     var base = day + '|' + level;
     var rs = mulberry32(hash('shared|' + base));
     var fns = level === 1 ? take(rs, POOL_A, 10) : level === 2 ? take(rs, POOL_B, 10) : shuffle(rs, take(rs, POOL_A, 5).concat(take(rs, POOL_B, 5)));
