@@ -163,6 +163,7 @@ button.ghost { background: transparent; color: var(--text); border-color: var(--
 .resbox { margin-top: 20px; background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; }
 .resbox[hidden] { display: none; }
 .resbox p { margin: 0 0 8px; font-weight: 700; }
+.resbox .btnlink { flex: 1; }
 details.settings { margin-top: 28px; background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 10px 14px; }
 details.settings summary { cursor: pointer; font-weight: 800; color: var(--muted); }
 .field { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-weight: 700; font-size: 15px; }
@@ -232,11 +233,8 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
   <div class="resbox" id="resbox" hidden>
     <p id="restext"></p>
     <div class="row">
-      <button type="button" id="sendres">Στείλε αποτελέσματα</button>
-      <a class="btnlink" id="resviber" href="#">Με Viber</a>
-      <a class="btnlink" id="resmail" href="#">Με email</a>
+      <a class="btnlink" id="resmail" href="#">Στείλε αποτελέσματα με email</a>
     </div>
-    <p class="fb" id="resmsg" aria-live="polite"></p>
   </div>
 
   <details class="settings">
@@ -550,22 +548,21 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
     return t.trim();
   }
 
-  /* Αναφορά ημέρας για τον γονιό. Οι κλειδωμένες ασκήσεις δεν δείχνουν εκφώνηση. */
+  /* Αναφορά ημέρας για το email. Χωρίς εκφωνήσεις, για να μένει σύντομο: βγαίνουν από ημερομηνία και επίπεδο. */
   function resultLine(i) {
     var p = prog[i], st, n = p.tries;
     if (p.status === 'ok') { n = p.tries + 1; st = p.tries === 0 ? 'Σωστή με την 1η' : 'Σωστή με επανάληψη'; }
     else if (p.status === 'miss') st = 'Λάθος';
     else if (p.status === 'stuck') st = 'Βοήθεια';
     else st = 'Δεν έγινε';
-    if (p.status === 'open' && !isUnlocked(i)) return (i + 1) + '. (κλειδωμένη) | ' + st;
-    var t = (i + 1) + '. ' + plain(ex[i].q) + ' | ' + st + ' | Προσπάθειες: ' + n;
+    var t = (i + 1) + '. ' + st + ' | Προσπάθειες: ' + n;
     if (p.ans && p.ans.length) t += ' | Απαντήσεις: ' + p.ans.join(' / ');
     return t;
   }
   function resultsText() {
     var t = 'Αποτελέσματα | ' + CFG.name + ' | ' + day + ' | Επίπεδο ' + settings.level;
     for (var i = 0; i < 10; i++) t += '\n' + resultLine(i);
-    return t;
+    return t + '\nΤέλος αποτελεσμάτων\n';
   }
   function logAnswer(p, raw) { (p.ans = p.ans || []).push(raw.trim()); }
 
@@ -694,15 +691,15 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
     var rt = resultsText();
     $('#resbox').hidden = open === 10 && !prog.some(function (p) { return p.tries > 0; });
     $('#restext').textContent = open === 0 ? 'Τελείωσες! Στείλε τα αποτελέσματα στον γονιό σου.' : 'Όταν τελειώσεις για σήμερα, στείλε τα αποτελέσματα στον γονιό σου.';
-    $('#resviber').href = 'viber://forward?text=' + encodeURIComponent(rt);
     $('#resmail').href = 'mailto:' + PARENT + '?subject=' + encodeURIComponent('Αποτελέσματα ' + CFG.name + ' ' + day) + '&body=' + encodeURIComponent(rt.replace(/\n/g, '\r\n'));
     $('#helplist').textContent = t || 'Δεν υπάρχει καμία άσκηση για βοήθεια.';
   }
 
-  function shareText(t, msg, okMsg) {
+  function sendHelp() {
+    var t = helpText(), msg = $('#sendmsg');
     if (!t) return;
     if (navigator.share) { navigator.share({ text: t }).catch(function () { }); return; }
-    var done = function () { msg.textContent = okMsg; };
+    var done = function () { msg.textContent = 'Η λίστα αντιγράφηκε. Επικόλλησέ τη σε ένα μήνυμα στον γονιό σου.'; };
     var fallback = function () {
       var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
@@ -711,8 +708,6 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
   }
-  function sendHelp() { shareText(helpText(), $('#sendmsg'), 'Η λίστα αντιγράφηκε. Επικόλλησέ τη σε ένα μήνυμα στον γονιό σου.'); }
-  function sendResults() { shareText(resultsText(), $('#resmsg'), 'Τα αποτελέσματα αντιγράφηκαν. Επικόλλησέ τα σε ένα μήνυμα στον γονιό σου.'); }
 
   function tick() {
     if (todayStr() !== day) { buildDay(); renderAll(); return; }
@@ -738,7 +733,6 @@ button.small { min-height: 40px; padding: 6px 14px; font-size: 15px; }
     $('#unlockall').addEventListener('change', function (e) { settings.unlockAll = e.target.checked; save(skey, settings); renderAll(); });
     $('#allowearly').addEventListener('change', function (e) { settings.allowEarly = e.target.checked; save(skey, settings); refreshLocked(); });
     $('#sendhelp').addEventListener('click', sendHelp);
-    $('#sendres').addEventListener('click', sendResults);
     var rb = $('#reset'), armed = false, timer = null;
     rb.addEventListener('click', function () {
       if (!armed) {
